@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* Design system — imported by index.css which also imports tailwindcss */
 
 /* ── Design Tokens ──────────────────────────────────────── */
 :root {
