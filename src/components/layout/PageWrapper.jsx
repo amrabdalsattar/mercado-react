@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import Navbar from './Navbar';
-import Footer from './Footer';
 import CartDrawer from '../cart/CartDrawer';
 import { useCartStore } from '../../store';
 
@@ -19,7 +18,7 @@ const PageWrapper = ({ children, title }) => {
       <main className="page-main container page-enter">
         {children}
       </main>
-      <Footer />
+
       {isDrawerOpen && <CartDrawer />}
     </div>
   );

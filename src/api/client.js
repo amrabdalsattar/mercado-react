@@ -33,9 +33,17 @@ client.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    const isRefreshRequest = originalRequest?.url?.includes('/auth/refresh');
+    const requestUrl = originalRequest?.url ?? '';
+    const isRefreshRequest = requestUrl.includes('/auth/refresh');
+    const isPublicAuthRequest = [
+      '/auth/login',
+      '/auth/register',
+      '/auth/forgot-password',
+      '/auth/reset-password',
+      '/auth/verify-email',
+    ].some((path) => requestUrl.includes(path));
 
-    if (error.response?.status === 401 && !originalRequest?._retry && !isRefreshRequest) {
+    if (error.response?.status === 401 && !originalRequest?._retry && !isRefreshRequest && !isPublicAuthRequest) {
       if (isRefreshing) {
         // Queue this request until the refresh resolves
         return new Promise((resolve) => {

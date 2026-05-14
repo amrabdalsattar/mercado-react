@@ -12,6 +12,7 @@ import { PAYMENT_METHODS } from '../constants';
 import PageWrapper from '../components/layout/PageWrapper';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import { getEntity, unwrapApiPayload } from '../utils/apiResponse';
 
 const STEPS = ['Address', 'Payment', 'Confirm'];
 
@@ -23,7 +24,8 @@ const Checkout = () => {
   const { items, subtotal, discount } = useCart();
 
   const { data: meData } = useQuery({ queryKey: ['me'], queryFn: getMe });
-  const walletBalance = meData?.user?.walletBalance ?? meData?.data?.user?.walletBalance ?? meData?.data?.walletBalance ?? 0;
+  const me = getEntity(meData, 'user');
+  const walletBalance = me?.walletBalance ?? 0;
   const total = subtotal - (discount ?? 0);
 
   const addressForm = useForm();
@@ -32,7 +34,8 @@ const Checkout = () => {
   const orderMutation = useMutation({
     mutationFn: placeOrder,
     onSuccess: (data) => {
-      setOrderId(data.order?._id ?? data._id);
+      const order = getEntity(data, 'order') ?? unwrapApiPayload(data);
+      setOrderId(order?._id);
       setStep(1);
     },
     onError: (err) => toast.error(getErrorMessage(err)),

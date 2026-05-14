@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getCategories } from '../../api/products';
+import { getCollection } from '../../utils/apiResponse';
 
 const Sidebar = ({ selectedCategory, onSelect }) => {
   const { data, isLoading } = useQuery({
@@ -8,7 +9,7 @@ const Sidebar = ({ selectedCategory, onSelect }) => {
     staleTime: 300000,
   });
 
-  const categories = data?.categories ?? data?.data?.categories ?? data?.data ?? [];
+  const categories = getCollection(data, 'categories');
 
   return (
     <aside className="sidebar">

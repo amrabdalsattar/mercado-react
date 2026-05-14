@@ -5,6 +5,7 @@ import { OrderCard } from '../components/order/OrderCard';
 import PageWrapper from '../components/layout/PageWrapper';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
+import { getCollection } from '../utils/apiResponse';
 
 const OrderSkeleton = () => (
   <div className="space-y-4">
@@ -20,7 +21,7 @@ const OrderHistory = () => {
     queryFn: getOrders,
   });
 
-  const orders = data?.orders ?? data?.data?.orders ?? data?.data ?? [];
+  const orders = getCollection(data, 'orders');
 
   return (
     <PageWrapper title="My Orders">

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { getMe, updateMe, updateAvatar, topUpWallet } from '../api/auth';
+import { getMe, updateMe, topUpWallet } from '../api/auth';
 import { useAuthStore } from '../store';
 import { formatCurrency } from '../utils/formatCurrency';
 import { getErrorMessage } from '../utils/errorHandler';
@@ -10,17 +10,18 @@ import PageWrapper from '../components/layout/PageWrapper';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Modal from '../components/ui/Modal';
+import { getEntity } from '../utils/apiResponse';
 
 const ProfileSkeleton = () => (
-  <div className="space-y-6 animate-pulse">
-    <div className="flex items-center gap-4">
-      <div className="skeleton w-20 h-20 rounded-full" />
-      <div className="space-y-2 flex-1">
-        <div className="skeleton h-5 w-40 rounded" />
-        <div className="skeleton h-3 w-52 rounded" />
+  <div className="profile-page animate-pulse">
+    <div className="skeleton h-56 rounded-[var(--radius-lg)]" />
+    <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-6">
+      <div className="skeleton h-[420px] rounded-[var(--radius-lg)]" />
+      <div className="space-y-6">
+        <div className="skeleton h-48 rounded-[var(--radius-lg)]" />
+        <div className="skeleton h-56 rounded-[var(--radius-lg)]" />
       </div>
     </div>
-    <div className="skeleton h-40 rounded-[var(--radius-lg)]" />
   </div>
 );
 
@@ -34,16 +35,31 @@ const Profile = () => {
     queryFn: getMe,
   });
 
-  const user = data?.user ?? data?.data?.user ?? data?.data ?? data;
+  const user = getEntity(data, 'user');
+  const displayName = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || user?.name || 'Mercado User';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'MU';
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : 'Recently joined';
 
   const { register, handleSubmit, formState: { errors } } = useForm({
-    values: { firstName: user?.firstName ?? '', lastName: user?.lastName ?? '', email: user?.email ?? '' },
+    values: {
+      firstName: user?.firstName ?? '',
+      lastName: user?.lastName ?? '',
+      email: user?.email ?? '',
+      phone: user?.phone ?? '',
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: updateMe,
     onSuccess: (d) => {
-      updateUser(d.user ?? d);
+      updateUser(getEntity(d, 'user') ?? d);
       queryClient.invalidateQueries({ queryKey: ['me'] });
       toast.success('Profile updated!');
     },
@@ -60,19 +76,7 @@ const Profile = () => {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const onAvatarChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const form = new FormData();
-    form.append('avatar', file);
-    try {
-      await updateAvatar(form);
-      queryClient.invalidateQueries({ queryKey: ['me'] });
-      toast.success('Avatar updated!');
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    }
-  };
+
 
   if (isLoading) return <PageWrapper title="Profile"><ProfileSkeleton /></PageWrapper>;
 
@@ -86,61 +90,99 @@ const Profile = () => {
 
   return (
     <PageWrapper title="My Profile">
-      <h1 className="text-2xl font-bold mb-8" style={{ fontFamily: 'var(--font-display)' }}>My Profile</h1>
+      <div className="profile-page">
+        <section className="profile-hero">
+          <div className="profile-hero-copy">
+            <span className="profile-eyebrow">Account Center</span>
+            <h1 className="profile-title">Your profile, wallet, and checkout details in one place.</h1>
+            <p className="profile-subtitle">
+              Keep your account ready for faster orders, wallet top-ups, and smoother shopping across every visit.
+            </p>
+            <div className="profile-hero-stats">
+              <div className="profile-stat-chip">
+                <strong>{memberSince}</strong>
+                <span>Member since</span>
+              </div>
+            </div>
+          </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Avatar + wallet */}
-        <div className="space-y-4">
-          <div className="bg-white rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] p-6 text-center">
-            <div className="relative inline-block mb-4">
-              <div className="w-24 h-24 rounded-full overflow-hidden bg-[var(--color-brand)] flex items-center justify-center text-white text-3xl font-bold mx-auto">
+          <div className="profile-identity-card">
+            <div className="profile-avatar-wrap">
+              <div className="profile-avatar">
                 {user?.avatar
                   ? <img src={user.avatar} alt="Avatar" className="w-full h-full object-cover" />
-                  : (user?.firstName?.[0] ?? 'U')}
+                  : initials}
               </div>
-              <label className="absolute bottom-0 right-0 w-7 h-7 bg-[var(--color-brand)] rounded-full flex items-center justify-center cursor-pointer hover:bg-[var(--color-brand-hover)] transition-colors">
-                <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z" />
-                </svg>
-                <input type="file" accept="image/*" className="sr-only" onChange={onAvatarChange} />
-              </label>
             </div>
-            <p className="font-bold text-lg">{user?.firstName} {user?.lastName}</p>
-            <p className="text-sm text-[var(--color-text-muted)]">{user?.email}</p>
-            {user?.role && (
-              <span className="inline-block mt-2 text-xs px-2 py-0.5 rounded-full bg-[var(--color-brand-light)] text-[var(--color-brand)] font-semibold capitalize">
-                {user.role}
-              </span>
-            )}
-          </div>
 
-          {/* Wallet */}
-          <div className="bg-white rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] p-6">
-            <h2 className="font-bold mb-3">Wallet</h2>
-            <p className="text-3xl font-black text-[var(--color-brand)] mb-4">
-              {formatCurrency(user?.walletBalance ?? 0)}
-            </p>
-            <Button variant="primary" size="sm" fullWidth onClick={() => setTopUpOpen(true)}>
-              Top Up
-            </Button>
-          </div>
-        </div>
-
-        {/* Edit form */}
-        <div className="lg:col-span-2 bg-white rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] p-6">
-          <h2 className="font-bold text-lg mb-5">Edit Profile</h2>
-          <form onSubmit={handleSubmit((d) => updateMutation.mutate(d))} className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <Input label="First Name" required error={errors.firstName?.message} {...register('firstName', { required: 'Required' })} />
-              <Input label="Last Name"  required error={errors.lastName?.message}  {...register('lastName',  { required: 'Required' })} />
+            <div className="profile-identity-copy">
+              <p className="profile-name">{displayName}</p>
+              <p className="profile-email">{user?.email}</p>
+              <div className="profile-badge-row">
+                {user?.phone && <span className="profile-contact-badge">{user.phone}</span>}
+              </div>
             </div>
-            <Input label="Email" type="email" required error={errors.email?.message} {...register('email', { required: 'Required' })} />
-            <div className="pt-2">
-              <Button type="submit" variant="primary" size="md" loading={updateMutation.isPending}>
-                Save Changes
+          </div>
+        </section>
+
+        <div className="profile-content-grid">
+          <section className="profile-main-card">
+            <div className="profile-section-head">
+              <div>
+                <p className="profile-section-eyebrow">Profile Details</p>
+                <h2 className="profile-section-title">Edit personal information</h2>
+              </div>
+              <p className="profile-section-note">Changes are applied to your account profile immediately.</p>
+            </div>
+
+            <form onSubmit={handleSubmit((d) => updateMutation.mutate(d))} className="profile-form">
+              <div className="profile-form-grid">
+                <Input label="First Name" required error={errors.firstName?.message} {...register('firstName', { required: 'Required' })} />
+                <Input label="Last Name" required error={errors.lastName?.message} {...register('lastName', { required: 'Required' })} />
+              </div>
+              <div className="profile-form-grid">
+                <Input label="Email" type="email" required error={errors.email?.message} {...register('email', { required: 'Required' })} />
+                <Input label="Phone Number" type="tel" error={errors.phone?.message} {...register('phone')} />
+              </div>
+              <div className="profile-form-actions">
+                <Button type="submit" variant="primary" size="md" loading={updateMutation.isPending} className="profile-save-btn">
+                  Save Changes
+                </Button>
+                <span className="profile-form-caption">Keep your contact details current for checkout and support updates.</span>
+              </div>
+            </form>
+          </section>
+
+          <aside className="profile-side-column">
+            <section className="profile-wallet-card">
+              <div className="profile-wallet-glow" />
+              <p className="profile-section-eyebrow">Wallet Balance</p>
+              <h2 className="profile-wallet-balance">{formatCurrency(user?.walletBalance ?? 0)}</h2>
+              <p className="profile-wallet-copy">
+                Add funds for quicker payments and a smoother checkout experience.
+              </p>
+              <Button variant="primary" size="md" fullWidth onClick={() => setTopUpOpen(true)} className="profile-wallet-btn">
+                Top Up Wallet
               </Button>
-            </div>
-          </form>
+            </section>
+
+            <section className="profile-summary-card">
+              <p className="profile-section-eyebrow">Account Snapshot</p>
+              <div className="profile-summary-row">
+                <span>Status</span>
+                <strong>Active</strong>
+              </div>
+              <div className="profile-summary-row">
+                <span>Primary Email</span>
+                <strong>{user?.email ?? 'Not set'}</strong>
+              </div>
+              <div className="profile-summary-row">
+                <span>Phone</span>
+                <strong>{user?.phone ?? 'Add a phone number'}</strong>
+              </div>
+
+            </section>
+          </aside>
         </div>
       </div>
 

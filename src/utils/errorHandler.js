@@ -18,12 +18,39 @@ const CODE_MESSAGES = {
  */
 export const getErrorMessage = (error) => {
   const data = error?.response?.data;
+  const status = error?.response?.status;
+
+  if (data?.error?.code && CODE_MESSAGES[data.error.code]) {
+    return CODE_MESSAGES[data.error.code];
+  }
+
+  if (data?.error?.message) return data.error.message;
 
   if (data?.code && CODE_MESSAGES[data.code]) {
     return CODE_MESSAGES[data.code];
   }
 
   if (data?.message) return data.message;
+
+  if (status === 401) {
+    return 'Incorrect email or password. Please try again.';
+  }
+
+  if (status === 403) {
+    return 'Your account is not allowed to do that right now.';
+  }
+
+  if (status === 404) {
+    return 'The requested resource was not found.';
+  }
+
+  if (status === 429) {
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
+
+  if (status >= 500) {
+    return 'Server error. Please try again in a moment.';
+  }
 
   if (error?.message === 'Network Error') {
     return 'Network error — please check your connection.';

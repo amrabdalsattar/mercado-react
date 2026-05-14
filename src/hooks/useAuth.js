@@ -6,6 +6,7 @@ import { useAuthStore } from '../store';
 import * as authAPI from '../api/auth';
 import { tokenManager } from '../utils/tokenManager';
 import { getErrorMessage } from '../utils/errorHandler';
+import { unwrapApiPayload } from '../utils/apiResponse';
 
 export const useAuth = () => {
   const { user, isAuthenticated, isLoading, setUser, logout: storeLogout, updateUser } = useAuthStore();
@@ -16,10 +17,10 @@ export const useAuth = () => {
   const loginMutation = useMutation({
     mutationFn: authAPI.login,
     onSuccess: (data) => {
-      const payload = data?.data ?? data;
+      const payload = unwrapApiPayload(data);
       setUser(payload.user, payload.accessToken);
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.success(`Welcome back, ${payload.user?.firstName || 'there'}!`);
+      toast.success(`Welcome back, ${payload.user?.firstName || payload.user?.name || 'there'}!`);
       navigate('/');
     },
     onError: (err) => toast.error(getErrorMessage(err)),

@@ -7,6 +7,7 @@ import ProductFilters from '../components/product/ProductFilters';
 import Sidebar from '../components/layout/Sidebar';
 import { usePagination } from '../hooks/usePagination';
 import Button from '../components/ui/Button';
+import { getCollection, getMetaValue } from '../utils/apiResponse';
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -34,9 +35,9 @@ const Products = () => {
     keepPreviousData: true,
   });
 
-  const products = data?.products ?? data?.data?.products ?? data?.data ?? [];
-  const totalPages = data?.totalPages ?? data?.meta?.totalPages ?? data?.data?.totalPages ?? data?.data?.meta?.totalPages ?? 1;
-  const totalCount = data?.total ?? data?.meta?.total ?? data?.data?.total ?? data?.data?.meta?.total ?? products.length;
+  const products = getCollection(data, 'products');
+  const totalPages = getMetaValue(data, 'totalPages', 1);
+  const totalCount = getMetaValue(data, 'total', products.length);
 
   const setCategory = (slug) => {
     setSearchParams((prev) => {

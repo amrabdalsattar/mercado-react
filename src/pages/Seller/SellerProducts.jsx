@@ -5,6 +5,7 @@ import PageWrapper from '../../components/layout/PageWrapper';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
+import { getCollection } from '../../utils/apiResponse';
 
 const SkeletonRow = () => (
   <tr className="border-b border-[var(--color-border)]">
@@ -20,7 +21,7 @@ const SellerProducts = () => {
     queryFn: getSellerProducts,
   });
 
-  const products = data?.products ?? data?.data?.products ?? data?.data ?? [];
+  const products = getCollection(data, 'products');
 
   return (
     <PageWrapper title="My Listings">

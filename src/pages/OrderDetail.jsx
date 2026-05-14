@@ -7,6 +7,7 @@ import PageWrapper from '../components/layout/PageWrapper';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { ORDER_STATUSES } from '../constants';
+import { getEntity } from '../utils/apiResponse';
 
 const colorMap = {
   pending: 'warning', confirmed: 'info',
@@ -28,7 +29,7 @@ const OrderDetail = () => {
     queryFn: () => getOrderById(id),
   });
 
-  const order = data?.order ?? data?.data ?? data;
+  const order = getEntity(data, 'order');
 
   if (isLoading) return <PageWrapper title="Order"><OrderDetailSkeleton /></PageWrapper>;
 
