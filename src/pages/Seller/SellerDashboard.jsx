@@ -5,7 +5,6 @@ import { formatCurrency, formatCompact } from '../../utils/formatCurrency';
 import { getErrorMessage } from '../../utils/errorHandler';
 import PageWrapper from '../../components/layout/PageWrapper';
 import Button from '../../components/ui/Button';
-import Spinner from '../../components/ui/Spinner';
 
 const StatCard = ({ label, value, icon, color = 'var(--color-brand)' }) => (
   <div className="bg-white rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] p-6 flex items-center gap-4">
@@ -43,7 +42,7 @@ const SellerDashboard = () => {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  const stats = data?.stats ?? data?.dashboard ?? data;
+  const stats = data?.stats ?? data?.dashboard ?? data?.data?.stats ?? data?.data?.dashboard ?? data?.data ?? data;
 
   if (isLoading) return <PageWrapper title="Seller Dashboard"><DashboardSkeleton /></PageWrapper>;
 

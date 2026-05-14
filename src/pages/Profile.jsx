@@ -10,7 +10,6 @@ import PageWrapper from '../components/layout/PageWrapper';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Modal from '../components/ui/Modal';
-import Spinner from '../components/ui/Spinner';
 
 const ProfileSkeleton = () => (
   <div className="space-y-6 animate-pulse">
@@ -35,7 +34,7 @@ const Profile = () => {
     queryFn: getMe,
   });
 
-  const user = data?.user ?? data;
+  const user = data?.user ?? data?.data?.user ?? data?.data ?? data;
 
   const { register, handleSubmit, formState: { errors } } = useForm({
     values: { firstName: user?.firstName ?? '', lastName: user?.lastName ?? '', email: user?.email ?? '' },
@@ -53,7 +52,7 @@ const Profile = () => {
 
   const topUpMutation = useMutation({
     mutationFn: topUpWallet,
-    onSuccess: (d) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['me'] });
       toast.success(`Wallet topped up!`);
       setTopUpOpen(false);

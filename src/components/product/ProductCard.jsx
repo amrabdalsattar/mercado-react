@@ -16,9 +16,9 @@ const ProductCard = ({ product }) => {
           {outOfStock && <Badge color="error">Out of Stock</Badge>}
           {product.stock > 0 && product.stock <= 5 && <Badge color="warning">Only {product.stock} left</Badge>}
         </div>
-        
-        {product.images?.[0] ? (
-          <img src={product.images[0]} alt={product.name} className="product-card-img" loading="lazy" />
+
+        {product.coverImage ? (
+          <img src={product.coverImage} alt={product.name} className="product-card-img" loading="lazy" />
         ) : (
           <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem' }}>📦</div>
         )}
@@ -29,7 +29,7 @@ const ProductCard = ({ product }) => {
         <Link to={`/products/${product._id}`} className="product-card-title">
           {product.name}
         </Link>
-        
+
         <div className="product-card-footer">
           <span className="product-card-price">{formatCurrency(product.price)}</span>
           <Button

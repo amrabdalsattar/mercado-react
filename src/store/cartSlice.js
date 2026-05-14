@@ -10,12 +10,13 @@ const useCartStore = create((set, get) => ({
 
   /** Replace entire cart from API response */
   setCart: (cartData) => {
-    const items = cartData?.items ?? [];
+    const normalizedCart = cartData?.data ?? cartData;
+    const items = normalizedCart?.items ?? [];
     set({
       items,
-      subtotal: cartData?.subtotal ?? 0,
-      discount: cartData?.discount ?? 0,
-      coupon: cartData?.coupon ?? null,
+      subtotal: normalizedCart?.subtotal ?? 0,
+      discount: normalizedCart?.discount ?? 0,
+      coupon: normalizedCart?.coupon ?? null,
       itemCount: items.reduce((sum, i) => sum + (i.quantity ?? 1), 0),
     });
   },

@@ -16,9 +16,10 @@ export const useAuth = () => {
   const loginMutation = useMutation({
     mutationFn: authAPI.login,
     onSuccess: (data) => {
-      setUser(data.user, data.accessToken);
+      const payload = data?.data ?? data;
+      setUser(payload.user, payload.accessToken);
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.success(`Welcome back, ${data.user?.firstName || 'there'}!`);
+      toast.success(`Welcome back, ${payload.user?.firstName || 'there'}!`);
       navigate('/');
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -36,7 +37,7 @@ export const useAuth = () => {
 
   /* ── Logout ─────────────────────────────────────────────── */
   const logout = useCallback(async () => {
-    try { await authAPI.logout(); } catch (_) { /* ignore */ }
+    try { await authAPI.logout(); } catch { /* ignore */ }
     storeLogout();
     tokenManager.clear();
     queryClient.clear();

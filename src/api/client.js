@@ -1,12 +1,12 @@
 import axios from 'axios';
-import { BASE_URL } from '../constants';
+import { BASE_URL } from '../constants/index.js';
 import { tokenManager } from '../utils/tokenManager';
 import { getSessionId } from '../utils/sessionId';
 
 /* ── Create the Axios instance ─────────────────────────── */
 const client = axios.create({
   baseURL: BASE_URL,
-  withCredentials: true, // send HttpOnly refresh-token cookie
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -33,8 +33,9 @@ client.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const isRefreshRequest = originalRequest?.url?.includes('/auth/refresh');
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest?._retry && !isRefreshRequest) {
       if (isRefreshing) {
         // Queue this request until the refresh resolves
         return new Promise((resolve) => {
@@ -50,7 +51,13 @@ client.interceptors.response.use(
 
       try {
         const { data } = await client.post('/auth/refresh');
-        const newToken = data.accessToken;
+        const refreshPayload = data?.data ?? data;
+        const newToken = refreshPayload?.accessToken;
+
+        if (!newToken) {
+          throw new Error('Refresh token response did not include an access token.');
+        }
+
         tokenManager.set(newToken);
         onRefreshed(newToken);
         refreshSubscribers = [];

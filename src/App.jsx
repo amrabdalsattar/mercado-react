@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import AppRouter from './router/AppRouter';
 import { useAuthStore } from './store';
-import { tokenManager } from './utils/tokenManager';
 import * as authAPI from './api/auth';
 
 /**
@@ -21,8 +20,9 @@ const App = () => {
     const bootstrap = async () => {
       try {
         const data = await authAPI.refresh();
-        if (data?.accessToken && data?.user) {
-          setUser(data.user, data.accessToken);
+        const payload = data?.data ?? data;
+        if (payload?.accessToken && payload?.user) {
+          setUser(payload.user, payload.accessToken);
         } else {
           setLoading(false);
         }

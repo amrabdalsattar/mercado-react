@@ -1,20 +1,20 @@
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getProducts } from '../../api/products';
-import PageWrapper from '../layout/PageWrapper';
-import ProductGrid from './ProductGrid';
-import ProductFilters from './ProductFilters';
-import Sidebar from '../layout/Sidebar';
-import { usePagination } from '../../hooks/usePagination';
-import Button from '../ui/Button';
+import { getProducts } from '../api/products';
+import PageWrapper from '../components/layout/PageWrapper';
+import ProductGrid from '../components/product/ProductGrid';
+import ProductFilters from '../components/product/ProductFilters';
+import Sidebar from '../components/layout/Sidebar';
+import { usePagination } from '../hooks/usePagination';
+import Button from '../components/ui/Button';
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { page, setPage } = usePagination();
 
-  const search   = searchParams.get('search')   || '';
+  const search = searchParams.get('search') || '';
   const category = searchParams.get('category') || '';
-  const sort     = searchParams.get('sort')     || '';
+  const sort = searchParams.get('sort') || '';
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
 
@@ -34,9 +34,9 @@ const Products = () => {
     keepPreviousData: true,
   });
 
-  const products   = data?.products ?? data?.data ?? [];
-  const totalPages = data?.totalPages ?? 1;
-  const totalCount = data?.total ?? products.length;
+  const products = data?.products ?? data?.data?.products ?? data?.data ?? [];
+  const totalPages = data?.totalPages ?? data?.meta?.totalPages ?? data?.data?.totalPages ?? data?.data?.meta?.totalPages ?? 1;
+  const totalCount = data?.total ?? data?.meta?.total ?? data?.data?.total ?? data?.data?.meta?.total ?? products.length;
 
   const setCategory = (slug) => {
     setSearchParams((prev) => {

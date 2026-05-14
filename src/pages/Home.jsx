@@ -42,7 +42,7 @@ const HeroBanner = () => (
 
 const CategoryPills = () => {
   const { data, isLoading } = useQuery({ queryKey: ['categories'], queryFn: getCategories, staleTime: 300000 });
-  const categories = data?.categories ?? [];
+  const categories = data?.categories ?? data?.data?.categories ?? data?.data ?? [];
 
   return (
     <section className="category-section">
@@ -62,7 +62,7 @@ const CategoryPills = () => {
 
 const FeaturedSection = () => {
   const { data, isLoading, isError } = useQuery({ queryKey: ['products', 'featured'], queryFn: getFeatured, staleTime: 120000 });
-  const products = data?.products ?? data?.data ?? [];
+  const products = data?.products ?? data?.data?.products ?? data?.data ?? [];
 
   return (
     <section>

@@ -13,7 +13,6 @@ import { getErrorMessage } from '../utils/errorHandler';
 import PageWrapper from '../components/layout/PageWrapper';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
-import Spinner from '../components/ui/Spinner';
 
 /* ── Skeleton ──────────────────────────────────────────── */
 const DetailSkeleton = () => (

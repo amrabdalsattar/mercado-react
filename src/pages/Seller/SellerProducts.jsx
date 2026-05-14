@@ -20,7 +20,7 @@ const SellerProducts = () => {
     queryFn: getSellerProducts,
   });
 
-  const products = data?.products ?? data?.data ?? [];
+  const products = data?.products ?? data?.data?.products ?? data?.data ?? [];
 
   return (
     <PageWrapper title="My Listings">

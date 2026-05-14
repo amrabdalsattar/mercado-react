@@ -4,7 +4,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { placeOrder, payWithCard, payWithWallet } from '../api/orders';
-import { applyCoupon } from '../api/cart';
 import { getMe } from '../api/auth';
 import { useCart } from '../hooks/useCart';
 import { formatCurrency } from '../utils/formatCurrency';
@@ -21,10 +20,10 @@ const Checkout = () => {
   const [orderId, setOrderId] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('card');
   const navigate = useNavigate();
-  const { items, subtotal, discount, applyCoupon: applyLocal } = useCart();
+  const { items, subtotal, discount } = useCart();
 
   const { data: meData } = useQuery({ queryKey: ['me'], queryFn: getMe });
-  const walletBalance = meData?.user?.walletBalance ?? 0;
+  const walletBalance = meData?.user?.walletBalance ?? meData?.data?.user?.walletBalance ?? meData?.data?.walletBalance ?? 0;
   const total = subtotal - (discount ?? 0);
 
   const addressForm = useForm();

@@ -22,7 +22,7 @@ export const useCart = () => {
   /* ── Add to cart ────────────────────────────────────────── */
   const addMutation = useMutation({
     mutationFn: cartAPI.addToCart,
-    onMutate: ({ productId, quantity, product }) => {
+    onMutate: ({ quantity, product }) => {
       if (product) optimisticAdd(product, quantity);
     },
     onSuccess: (data) => {

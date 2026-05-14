@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getOrders } from '../api/orders';
 import { OrderCard } from '../components/order/OrderCard';
 import PageWrapper from '../components/layout/PageWrapper';
-import Spinner from '../components/ui/Spinner';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 
@@ -21,7 +20,7 @@ const OrderHistory = () => {
     queryFn: getOrders,
   });
 
-  const orders = data?.orders ?? data?.data ?? [];
+  const orders = data?.orders ?? data?.data?.orders ?? data?.data ?? [];
 
   return (
     <PageWrapper title="My Orders">

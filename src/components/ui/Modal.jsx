@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Button from './Button';
 
 const Modal = ({ isOpen, onClose, title, children, size = 'md', hideClose = false }) => {
   // Close on Escape key

@@ -8,7 +8,7 @@ const Sidebar = ({ selectedCategory, onSelect }) => {
     staleTime: 300000,
   });
 
-  const categories = data?.categories ?? [];
+  const categories = data?.categories ?? data?.data?.categories ?? data?.data ?? [];
 
   return (
     <aside className="sidebar">
