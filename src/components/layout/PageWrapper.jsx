@@ -1,21 +1,27 @@
 import { useEffect } from 'react';
+import Navbar from './Navbar';
+import Footer from './Footer';
+import CartDrawer from '../cart/CartDrawer';
+import { useCartStore } from '../../store';
 
-/**
- * Consistent page wrapper: sets document title, adds padding, and a fade-in.
- */
-const PageWrapper = ({ title, description, children, className = '' }) => {
+const PageWrapper = ({ children, title }) => {
+  const { isDrawerOpen } = useCartStore();
+
   useEffect(() => {
-    document.title = title ? `${title} — Mercado` : 'Mercado — Premium Marketplace';
-    if (description) {
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.setAttribute('content', description);
+    if (title) {
+      document.title = `${title} | Mercado`;
     }
-  }, [title, description]);
+  }, [title]);
 
   return (
-    <main className={`min-h-screen py-8 ${className} page-enter`}>
-      <div className="container">{children}</div>
-    </main>
+    <div className="page-wrapper">
+      <Navbar />
+      <main className="page-main container page-enter">
+        {children}
+      </main>
+      <Footer />
+      {isDrawerOpen && <CartDrawer />}
+    </div>
   );
 };
 

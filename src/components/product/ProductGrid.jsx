@@ -2,59 +2,43 @@ import { motion } from 'framer-motion';
 import ProductCard from './ProductCard';
 import EmptyState from '../ui/EmptyState';
 
-/* ── Skeleton card ───────────────────────────────────────── */
-const SkeletonCard = () => (
-  <div className="bg-white rounded-[var(--radius-md)] shadow-[var(--shadow-card)] overflow-hidden">
-    <div className="skeleton aspect-[4/3]" />
-    <div className="p-4 space-y-3">
-      <div className="skeleton h-3 w-1/3 rounded" />
-      <div className="skeleton h-4 w-3/4 rounded" />
-      <div className="skeleton h-4 w-1/2 rounded" />
-      <div className="skeleton h-8 rounded-[var(--radius-md)] mt-2" />
-    </div>
-  </div>
-);
-
-/* ── Container animation ─────────────────────────────────── */
-const gridVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.05 } }
 };
-const cardVariants = {
+
+const item = {
   hidden: { opacity: 0, y: 20 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.35 } },
+  show: { opacity: 1, y: 0 }
 };
 
-const ProductGrid = ({ products = [], isLoading = false, skeletonCount = 12, emptyTitle, emptyDescription, emptyAction, emptyActionLabel }) => {
+const ProductGrid = ({ products, isLoading, skeletonCount = 8, emptyAction, emptyActionLabel }) => {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-        {[...Array(skeletonCount)].map((_, i) => <SkeletonCard key={i} />)}
+      <div className="product-grid">
+        {[...Array(skeletonCount)].map((_, i) => (
+          <div key={i} className="skeleton" style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
+        ))}
       </div>
     );
   }
 
-  if (!products.length) {
+  if (!products || products.length === 0) {
     return (
       <EmptyState
         icon="🔍"
-        title={emptyTitle ?? 'No products found'}
-        description={emptyDescription ?? 'Try adjusting your search or filters.'}
+        title="No products found"
+        description="We couldn't find any products matching your criteria."
         action={emptyAction}
-        actionLabel={emptyActionLabel ?? 'Clear Filters'}
+        actionLabel={emptyActionLabel}
       />
     );
   }
 
   return (
-    <motion.div
-      variants={gridVariants}
-      initial="hidden"
-      animate="show"
-      className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"
-    >
+    <motion.div variants={container} initial="hidden" animate="show" className="product-grid">
       {products.map((product) => (
-        <motion.div key={product._id} variants={cardVariants}>
+        <motion.div key={product._id} variants={item}>
           <ProductCard product={product} />
         </motion.div>
       ))}

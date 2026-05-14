@@ -1,76 +1,67 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SORT_OPTIONS } from '../../constants';
+import Button from '../ui/Button';
 
 const ProductFilters = ({ resultCount }) => {
-  const [params, setParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sort = searchParams.get('sort') || '';
+  const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
 
-  const sort   = params.get('sort')   || '';
-  const minP   = params.get('minPrice') || '';
-  const maxP   = params.get('maxPrice') || '';
-
-  const set = (key, val) => {
-    setParams((prev) => {
+  const handleSort = (e) => {
+    setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      if (val) next.set(key, val); else next.delete(key);
+      if (e.target.value) next.set('sort', e.target.value); else next.delete('sort');
       next.delete('page');
       return next;
     });
   };
 
-  const clearAll = () => setParams({});
-
-  const hasFilters = sort || minP || maxP;
+  const applyPrice = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (minPrice) next.set('minPrice', minPrice); else next.delete('minPrice');
+      if (maxPrice) next.set('maxPrice', maxPrice); else next.delete('maxPrice');
+      next.delete('page');
+      return next;
+    });
+  };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* Result count */}
-      {resultCount != null && (
-        <span className="text-sm text-[var(--color-text-muted)] mr-auto">
-          {resultCount} {resultCount === 1 ? 'product' : 'products'} found
-        </span>
-      )}
-
-      {/* Price range */}
-      <div className="flex items-center gap-2">
-        <input
-          type="number"
-          value={minP}
-          onChange={(e) => set('minPrice', e.target.value)}
-          placeholder="Min price"
-          min="0"
-          className="w-24 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
-        />
-        <span className="text-[var(--color-text-muted)] text-xs">–</span>
-        <input
-          type="number"
-          value={maxP}
-          onChange={(e) => set('maxPrice', e.target.value)}
-          placeholder="Max price"
-          min="0"
-          className="w-24 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
-        />
+    <div className="filters-bar">
+      <div className="filters-result-count">
+        {resultCount !== null && (
+          <span>Showing <strong>{resultCount}</strong> results</span>
+        )}
       </div>
 
-      {/* Sort */}
-      <select
-        value={sort}
-        onChange={(e) => set('sort', e.target.value)}
-        className="rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-xs bg-white text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
-      >
-        <option value="">Sort by</option>
-        {SORT_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
+      <div className="filters-actions">
+        <select value={sort} onChange={handleSort} className="filters-select">
+          <option value="">Recommended</option>
+          <option value="newest">Newest Arrivals</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
 
-      {hasFilters && (
-        <button
-          onClick={clearAll}
-          className="text-xs text-[var(--color-brand)] hover:underline font-medium"
-        >
-          Clear all
-        </button>
-      )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <input
+            type="number"
+            placeholder="Min $"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            className="filters-input"
+          />
+          <span style={{ color: 'var(--color-text-muted)' }}>-</span>
+          <input
+            type="number"
+            placeholder="Max $"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            className="filters-input"
+          />
+          <Button variant="secondary" size="sm" onClick={applyPrice}>Apply</Button>
+        </div>
+      </div>
     </div>
   );
 };
