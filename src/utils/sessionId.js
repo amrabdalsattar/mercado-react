@@ -1,0 +1,11 @@
+import { v4 as uuidv4 } from 'uuid';
+import { SESSION_KEY } from '../constants';
+
+export const getSessionId = () => {
+  let id = localStorage.getItem(SESSION_KEY);
+  if (!id) {
+    id = uuidv4();
+    localStorage.setItem(SESSION_KEY, id);
+  }
+  return id;
+};
